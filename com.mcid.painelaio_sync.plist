@@ -12,11 +12,12 @@
   </array>
   <key>WorkingDirectory</key>
   <string>/Users/thiagobruno/Desktop/05_GrandLine/NamiDash/painelAIO</string>
-  <!-- Todos os dias às 9h, 11h, 15h, 17h e 19h; se o Mac estiver dormindo, roda ao acordar -->
+  <!-- Todos os dias às 9h, 11h, 13h, 15h, 17h e 19h; se o Mac estiver dormindo, roda ao acordar -->
   <key>StartCalendarInterval</key>
   <array>
     <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
     <dict><key>Hour</key><integer>11</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>0</integer></dict>
     <dict><key>Hour</key><integer>15</integer><key>Minute</key><integer>0</integer></dict>
     <dict><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
     <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>0</integer></dict>

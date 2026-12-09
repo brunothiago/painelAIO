@@ -60,8 +60,8 @@ def main():
         return
 
     sb = SupabaseREST()
-    contratos = {c["nr_instrumento"]: c["id"] for c in sb.select("contrato", "id,nr_instrumento") if c["nr_instrumento"]}
-    ja = {(a["contrato_id"], tuple(a["etapas"] or [])) for a in sb.select("aio", "contrato_id,etapas", {"excluido_em": "is.null"})}
+    contratos = {c["nr_instrumento"]: c["id"] for c in sb.select("contrato", "id,nr_instrumento", ordem="id") if c["nr_instrumento"]}
+    ja = {(a["contrato_id"], tuple(a["etapas"] or [])) for a in sb.select("aio", "contrato_id,etapas", {"excluido_em": "is.null"}, ordem="id")}
 
     criados, pulados, erros = 0, 0, []
     for payload, _, r in convertidas:

@@ -84,7 +84,7 @@ def main():
     args = ap.parse_args()
 
     sb = SupabaseREST() if args.commit else None
-    cadastrados = [c["nr_instrumento"] for c in sb.select("contrato", "nr_instrumento") if c["nr_instrumento"]] if sb else []
+    cadastrados = [c["nr_instrumento"] for c in sb.select("contrato", "nr_instrumento", ordem="id") if c["nr_instrumento"]] if sb else []
 
     try:
         conn = get_mcid_connection()

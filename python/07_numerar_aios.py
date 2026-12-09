@@ -31,7 +31,7 @@ def main():
         if "numero" in str(e):
             sys.exit("A coluna aio.numero ainda não existe: rode antes sql/01, 02, 03 e 04 no Supabase.")
         raise
-    contratos = {c["id"]: c["nr_instrumento"] for c in sb.select("contrato", "id,nr_instrumento")}
+    contratos = {c["id"]: c["nr_instrumento"] for c in sb.select("contrato", "id,nr_instrumento", ordem="id")}
 
     # nº da planilha por (instrumento, etapas)
     pl = {}

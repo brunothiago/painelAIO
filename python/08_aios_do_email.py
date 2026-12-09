@@ -45,9 +45,9 @@ def main():
 
     sb = SupabaseREST()
     secs = ",".join(args.secretaria)
-    refs = sb.select("referencia", "*", {"dt_aio_recebido_email": "not.is.null", "secretaria": f"in.({secs})"})
-    contratos = {c["nr_instrumento"]: c["id"] for c in sb.select("contrato", "id,nr_instrumento") if c["nr_instrumento"]}
-    com_aio = {a["contrato_id"] for a in sb.select("aio", "contrato_id")}   # inclui excluídos: não recria
+    refs = sb.select("referencia", "*", {"dt_aio_recebido_email": "not.is.null", "secretaria": f"in.({secs})"}, ordem="nr_instrumento")
+    contratos = {c["nr_instrumento"]: c["id"] for c in sb.select("contrato", "id,nr_instrumento", ordem="id") if c["nr_instrumento"]}
+    com_aio = {a["contrato_id"] for a in sb.select("aio", "contrato_id", ordem="id")}   # inclui excluídos: não recria
     meus = sb.select("aio", "id,numero,contrato_id,momento",
                      {"created_by": f"eq.{AUTOR}", "momento": "eq.SOLICITADO", "excluido_em": "is.null"})
 

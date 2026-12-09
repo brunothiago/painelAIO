@@ -4,7 +4,7 @@ Sincronização do painelAIO (Mac e Windows). Precisa da VPN para falar com o ba
   0) Gmail -> MCID: e-mails de AIO da GEPAC07 em se_cgpac.aio_solicitacoes
      (aio_pipeline.py do painelcargaaio; 7 dias para cobrir dias sem VPN)
   1) MCID -> Supabase: dados do SACI/TransfereGov usados na busca e no detalhe
-  1b) AIOs da SNH que chegaram por e-mail viram AIOs no painel (08_aios_do_email.py)
+  1b) AIOs da SNH, SNSA, SNP e SEMOB que chegaram por e-mail viram AIOs no painel (08_aios_do_email.py)
   2) Supabase -> MCID: espelho do cadastro em se_cgpac.painelaio_*
 Sem VPN, os scripts avisam e saem sem erro. O resultado vai para ~/logs/painelaio_sync.log.
 
@@ -69,7 +69,7 @@ def main():
                 rodar(log, ["git", "-C", str(pasta), "pull", "--ff-only", "--quiet"], RAIZ)
         rodar(log, [py_carga, str(CARGA / "aio_pipeline.py"), "--dias", "7"], CARGA, filtro=r"RESUMO|ERROR|Falha")
         rodar(log, [py, "python/03_sync_referencia.py", "--commit"], RAIZ)
-        rodar(log, [py, "python/08_aios_do_email.py", "--commit"], RAIZ, filtro=r"^(?!Relatório|  e-mails)")
+        rodar(log, [py, "python/08_aios_do_email.py", "--secretaria", "SNH", "SNSA", "SNP", "SEMOB", "--commit"], RAIZ, filtro=r"^(?!Relatório|  e-mails)")
         rodar(log, [py, "python/04_espelhar_mcid.py", "--commit"], RAIZ)
 
 

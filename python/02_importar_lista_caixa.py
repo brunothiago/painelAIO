@@ -66,7 +66,7 @@ def main():
     # casamento: com o Supabase (se configurado e --commit) ou com a planilha da carga inicial
     if args.commit:
         sb = SupabaseREST()
-        contratos = sb.select("contrato", "id,nr_instrumento,nr_operacao")
+        contratos = sb.select("contrato", "id,nr_instrumento,nr_operacao", ordem="id")
         instrs = {c["nr_instrumento"] for c in contratos if c["nr_instrumento"]}
         opers = {c["nr_operacao"] for c in contratos if c["nr_operacao"]}
         fonte = "contratos do Supabase"
