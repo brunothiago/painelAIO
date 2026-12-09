@@ -110,7 +110,7 @@ Todos os scripts **só simulam** sem `--commit`: mostram o que fariam e gravam u
 - O repositório `brunothiago/painelAIO` publica pelo GitHub Pages a partir da branch `main`, pasta `/docs`.
 - Para publicar: `./publicar.sh "mensagem"`. O script se recusa a publicar se houver chave secreta ou planilha no envio.
 
-### 4. Sincronização automática (todos os dias, 9h, 11h, 13h, 15h, 17h e 19h)
+### 4. Sincronização automática (todos os dias, 9h e 15h)
 
 ```bash
 launchctl bootout gui/$(id -u)/com.mcid.painelaio_sync 2>/dev/null   # tira a versão anterior, se houver
@@ -160,11 +160,11 @@ C:\NamiDash\painelAIO\.venv\Scripts\python C:\NamiDash\painelAIO\rodar_sync.py -
 Get-Content $HOME\logs\painelaio_sync.log -Tail 15
 ```
 
-Agende (todos os dias, 9h, 11h, 15h, 17h e 19h; se o PC estiver desligado no horário, roda quando ligar):
+Agende (todos os dias, 9h e 15h; se o PC estiver desligado no horário, roda quando ligar):
 
 ```powershell
 $acao = New-ScheduledTaskAction -Execute 'C:\NamiDash\painelAIO\.venv\Scripts\pythonw.exe' -Argument 'rodar_sync.py --git-pull' -WorkingDirectory 'C:\NamiDash\painelAIO'
-$quando = '09:00','11:00','15:00','17:00','19:00' | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }
+$quando = '09:00','15:00' | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }
 Register-ScheduledTask -TaskName 'painelAIO sync' -Action $acao -Trigger $quando -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable)
 ```
 
