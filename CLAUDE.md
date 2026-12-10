@@ -32,6 +32,8 @@ Painel AIO (`painelAIO`): painel ao vivo em que a equipe da MCID/SE/DMP/CGPAC ca
 .venv/bin/python python/03_sync_referencia.py [--commit]      # VPN
 .venv/bin/python python/04_espelhar_mcid.py [--criar-tabelas] [--commit]   # VPN
 .venv/bin/python python/08_aios_do_email.py [--secretaria SNH ...] [--commit]   # e-mails GEPAC07 → AIOs (autor "e-mail GEPAC07")
+.venv/bin/python python/09_concluir_pelo_tgov.py [--commit]   # AIO emitida no TGOV → Concluído (só EMISSAO, emissão ≥ solicitação, único AIO aberto)
+.venv/bin/python python/10_sei_andamentos.py lista | receber | importar [--commit]   # SEI → painel, com a skill .claude/skills/sei-andamentos (só AIOs em andamento, sem SNH)
 .venv/bin/python python/05_gerar_mock.py && python3 -m http.server 8000   # prévia: /docs/?mock=1
 ./publicar.sh "mensagem"
 .venv/bin/python python/aplicar_sql.py [01 02 03 ...] [--commit]   # aplica sql/ no Supabase via pooler (SUPABASE_DB_URL); sempre roda 04 após 01–03 e termina com 99

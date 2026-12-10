@@ -273,6 +273,36 @@ begin
   return v;
 end $$;
 
+-- ---------- RPC: corrigir momento e datas pelo SEI (só scripts) ---------------
+-- Usada por python/10_sei_andamentos.py. Diferente de mudar_momento, sobrescreve as
+-- datas-marco com as do SEI (o SEI vale mais que o que foi marcado à mão ou pelo TGOV).
+-- Chaves aceitas em p: momento, momento_desde, dt_entrada_cgpac, dt_saida_cgpac,
+-- dt_assinatura, dt_conclusao, localizacao_sei (chave presente com null = apagar).
+-- Sem "security definer": is_servico() precisa ver o papel de quem chamou.
+create or replace function atualizar_pelo_sei(p_aio bigint, p_versao int, p jsonb, p_obs text)
+returns void language plpgsql set search_path = public as $$
+begin
+  if not is_servico() then
+    raise exception 'Só os scripts de sincronização usam esta função.';
+  end if;
+  perform set_config('app.obs', coalesce(p_obs, ''), true);
+  perform set_config('app.autor', 'leitura SEI', true);
+  update aio set
+    momento          = coalesce(p ->> 'momento', momento),
+    momento_desde    = coalesce((p ->> 'momento_desde')::date, momento_desde),
+    dt_entrada_cgpac = case when p ? 'dt_entrada_cgpac' then (p ->> 'dt_entrada_cgpac')::date else dt_entrada_cgpac end,
+    dt_saida_cgpac   = case when p ? 'dt_saida_cgpac'   then (p ->> 'dt_saida_cgpac')::date   else dt_saida_cgpac end,
+    dt_assinatura    = case when p ? 'dt_assinatura'    then (p ->> 'dt_assinatura')::date    else dt_assinatura end,
+    dt_conclusao     = case when p ? 'dt_conclusao'     then (p ->> 'dt_conclusao')::date     else dt_conclusao end,
+    localizacao_sei  = case when p ? 'localizacao_sei'  then p ->> 'localizacao_sei'          else localizacao_sei end
+  where id = p_aio and versao = p_versao and excluido_em is null;
+  if not found then
+    raise exception 'Este AIO foi alterado por outra pessoa. Recarregue e tente de novo.' using errcode = 'PT409';
+  end if;
+  perform set_config('app.obs', '', true);
+  perform set_config('app.autor', '', true);
+end $$;
+
 -- ---------- RPC: criar AIO (e o contrato, se ainda não existir) --------------
 -- p = {contrato_id?, contrato:{nr_instrumento, nr_operacao, ...}, aio:{etapas:[..], tipo, momento, ...},
 --      obs_momento?, autor? (só scripts)}

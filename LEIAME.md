@@ -121,7 +121,7 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.mcid.painelaio_sync.
 - O agendamento chama `rodar_sync.py` com o Python do projeto (`.venv/bin/python3`). Não use o bash no agendamento: o macOS o bloqueia de ler a Área de Trabalho ("Operation not permitted").
 - À mão: `./rodar_sync.sh` (atalho para o mesmo `rodar_sync.py`).
 - Se o Mac estiver dormindo no horário, roda quando acordar.
-- Primeiro lê os e-mails de AIO da GEPAC07 (`../painelcargaaio/aio_pipeline.py`, últimos 7 dias) para `se_cgpac.aio_solicitacoes`; depois leva tudo ao Supabase, cria no painel os AIOs da SNH, SNSA, SNP e SEMOB que chegaram por e-mail (`08_aios_do_email.py`) e atualiza o espelho.
+- Primeiro lê os e-mails de AIO da GEPAC07 (`../painelcargaaio/aio_pipeline.py`, últimos 7 dias) para `se_cgpac.aio_solicitacoes`; depois leva tudo ao Supabase, cria no painel os AIOs da SNH, SNSA, SNP e SEMOB que chegaram por e-mail (`08_aios_do_email.py`), conclui os AIOs com AIO emitida no TransfereGov (`09_concluir_pelo_tgov.py`) e atualiza o espelho.
 - O log fica em `~/logs/painelaio_sync.log`; erros do próprio agendamento, em `~/logs/painelaio_sync.err`.
 - Sem VPN, o script avisa no log e sai sem erro.
 - O uso diário também evita que o Supabase gratuito entre em pausa, o que acontece depois de ~7 dias parado.
@@ -198,6 +198,8 @@ No modo prévia, as alterações ficam só na memória do navegador.
 | `python/02_importar_lista_caixa.py` | Importa listas da Caixa pelo terminal. Faz o mesmo que a aba do painel |
 | `python/03_sync_referencia.py` | MCID → Supabase (SACI, TransfereGov, e-mails GEPAC07) |
 | `python/08_aios_do_email.py` | AIOs recebidos por e-mail (SNH, SNSA, SNP e SEMOB no agendamento) viram AIOs no painel (Concluído se já emitida no TGOV) |
+| `python/09_concluir_pelo_tgov.py` | AIOs de emissão em andamento passam para Concluído quando a AIO aparece emitida no TGOV; casos duvidosos (convalidação, etapas, emissão anterior ao pedido) vão para `relatorios/tgov_revisar_*.csv` |
+| `python/10_sei_andamentos.py` | Andamentos do SEI → painel: com a skill `sei-andamentos`, lê no Chrome (SEI logado) o histórico completo dos processos dos AIOs em andamento (sem SNH) e corrige momento, datas-marco e localização no SEI |
 | `python/04_espelhar_mcid.py` | Supabase → MCID (`se_cgpac.painelaio_*`) |
 | `python/05_gerar_mock.py` | Dados da pré-visualização local |
 | `rodar_sync.py` (atalho `rodar_sync.sh`), `com.mcid.painelaio_sync.plist` | Sincronização agendada (Mac e Windows) |

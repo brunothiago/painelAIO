@@ -12,3 +12,6 @@ __pycache__/
 .DS_Store
 # lista da equipe (e-mails)
 sql/05b_equipe.sql
+# Claude Code: ajustes locais e notas com logins de servidores do SEI
+.claude/settings.local.json
+.claude/skills/sei-andamentos/NOTAS_APRENDIZADO.md

@@ -201,3 +201,22 @@ create table if not exists sync_log (
   ok       bool,
   detalhe  jsonb
 );
+
+-- Leitura dos andamentos do SEI (skill sei-andamentos + python/10_sei_andamentos.py).
+create table if not exists sei_processo (
+  processo_sei      text primary key,
+  unidades_abertas  text[],                 -- {} = sem andamentos abertos
+  localizacao       text,                   -- unidade que vale (GAB-SE tem prioridade)
+  n_andamentos      int,
+  lido_em           timestamptz not null default now()
+);
+
+create table if not exists sei_andamento (
+  processo_sei  text not null,
+  seq           int  not null,              -- 1 = andamento mais antigo do processo
+  em            timestamp not null,         -- horário de Brasília, como o SEI mostra
+  unidade       text,
+  usuario       text,
+  descricao     text,
+  primary key (processo_sei, seq)
+);

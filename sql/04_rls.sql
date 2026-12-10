@@ -14,11 +14,16 @@ alter table caixa_lista      enable row level security;
 alter table caixa_lista_item enable row level security;
 alter table referencia       enable row level security;
 alter table sync_log         enable row level security;
+alter table sei_processo     enable row level security;
+alter table sei_andamento    enable row level security;
 
 -- Visitante sem login (anon) não acessa nada.
 revoke all on momento, perfil, contrato, aio, aio_historico, caixa_lista, caixa_lista_item,
               referencia, sync_log, v_aio_painel, v_caixa_sem_cadastro, v_caixa_listas, v_atividade
   from anon;
+revoke all on sei_processo, sei_andamento from anon;
+revoke execute on function atualizar_pelo_sei(bigint, int, jsonb, text) from anon, authenticated, public;
+grant execute on function atualizar_pelo_sei(bigint, int, jsonb, text) to service_role;
 revoke execute on function criar_aio(jsonb), mudar_momento(bigint, text, date, text, int),
                            importar_lista_caixa(jsonb)
   from anon, public;
@@ -27,7 +32,8 @@ grant execute on function criar_aio(jsonb), mudar_momento(bigint, text, date, te
   to authenticated, service_role;
 
 -- Tabelas que o painel só lê (gravação só por script ou por função do banco).
-revoke insert, update, delete on aio_historico, caixa_lista_item, referencia, sync_log from authenticated;
+revoke insert, update, delete on aio_historico, caixa_lista_item, referencia, sync_log,
+                                 sei_processo, sei_andamento from authenticated;
 revoke insert, update on caixa_lista from authenticated;
 revoke delete on contrato, aio from authenticated;
 
@@ -70,3 +76,7 @@ drop policy if exists referencia_ler on referencia;
 create policy referencia_ler on referencia for select to authenticated using (is_membro());
 drop policy if exists sync_log_ler on sync_log;
 create policy sync_log_ler on sync_log for select to authenticated using (is_membro());
+drop policy if exists sei_processo_ler on sei_processo;
+create policy sei_processo_ler on sei_processo for select to authenticated using (is_membro());
+drop policy if exists sei_andamento_ler on sei_andamento;
+create policy sei_andamento_ler on sei_andamento for select to authenticated using (is_membro());

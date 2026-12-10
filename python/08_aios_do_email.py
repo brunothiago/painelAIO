@@ -8,8 +8,8 @@ com a data do e-mail e a situação da AIO no TransfereGov.
 Para cada instrumento com e-mail e sem nenhum AIO no painel (nem excluído):
   - AIO já emitida no TGOV  -> entra como CONCLUIDO, na data de emissão do TGOV
   - ainda não emitida       -> entra como SOLICITADO, na data do e-mail
-Os AIOs criados por este script que ainda estão em SOLICITADO passam para
-CONCLUIDO quando o TGOV mostrar a AIO emitida. Os demais AIOs não são tocados.
+Depois, o 09_concluir_pelo_tgov.py passa para CONCLUIDO os AIOs (destes e dos
+demais) cuja AIO aparecer emitida no TGOV.
 Responsável: RESPONSAVEL_<SECRETARIA> do config.env (ex. RESPONSAVEL_SNH), se houver.
 
 Uso:
@@ -48,8 +48,6 @@ def main():
     refs = sb.select("referencia", "*", {"dt_aio_recebido_email": "not.is.null", "secretaria": f"in.({secs})"}, ordem="nr_instrumento")
     contratos = {c["nr_instrumento"]: c["id"] for c in sb.select("contrato", "id,nr_instrumento", ordem="id") if c["nr_instrumento"]}
     com_aio = {a["contrato_id"] for a in sb.select("aio", "contrato_id", ordem="id")}   # inclui excluídos: não recria
-    meus = sb.select("aio", "id,numero,contrato_id,momento",
-                     {"created_by": f"eq.{AUTOR}", "momento": "eq.SOLICITADO", "excluido_em": "is.null"})
 
     novos = []
     for r in refs:
@@ -85,20 +83,10 @@ def main():
             },
         })
 
-    # AIOs deste script que o TGOV já mostra como emitidos
-    ref_por_instr = {r["nr_instrumento"]: r for r in refs}
-    instr_por_contrato = {v: k for k, v in contratos.items()}
-    concluir = []
-    for a in meus:
-        r = ref_por_instr.get(instr_por_contrato.get(a["contrato_id"]))
-        if r and r["situacao_aio_tgov"] == "Emitida":
-            concluir.append((a, min(_dt(r["dt_emissao_aio_tgov"]) or hoje, hoje)))
-
     print(f"Secretarias: {secs} — {len(refs)} instrumentos com e-mail da GEPAC07")
     print(f"Novos AIOs: {len(novos)}  {dict(collections.Counter(n['momento'] for n in novos))}")
     if novos:
         print(f"  e-mails de {_br(min(n['dt_email'] for n in novos))} a {_br(max(n['dt_email'] for n in novos))}")
-    print(f"Passam de SOLICITADO para CONCLUIDO (AIO emitida no TGOV): {len(concluir)}")
     caminho = salvar_csv("aios_do_email", novos,
                          ["instrumento", "municipio", "uf", "secretaria", "modalidade", "momento",
                           "momento_desde", "dt_email", "dt_tgov"])
@@ -115,20 +103,11 @@ def main():
             criados += 1
         except ErroSupabase as e:
             erros.append((n["instrumento"], str(e)))
-    concluidos = 0
-    for a, dt in concluir:
-        try:
-            sb.rpc("mudar_momento", {"p_aio": a["id"], "p_momento": "CONCLUIDO", "p_data": dt.isoformat(),
-                                     "p_obs": f"AIO emitida no TransfereGov em {_br(dt)} (automático)."})
-            concluidos += 1
-        except ErroSupabase as e:
-            erros.append((f"AIO {a['numero']}", str(e)))
-
-    print(f"\nGravado: {criados} AIOs criados, {concluidos} concluídos, {len(erros)} erros.")
+    print(f"\nGravado: {criados} AIOs criados, {len(erros)} erros.")
     for chave, e in erros[:20]:
         print(f"  {chave}: {e}")
     sb.log("08_aios_do_email", "email->supabase", criados, ok=not erros,
-           detalhe={"secretarias": args.secretaria, "concluidos": concluidos, "erros": erros[:50]})
+           detalhe={"secretarias": args.secretaria, "erros": erros[:50]})
     if erros:
         sys.exit(1)
 

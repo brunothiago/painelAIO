@@ -6,11 +6,12 @@
 
 insert into momento (codigo, ordem, nome, cor, is_desvio, is_final, sla_dias) values
   ('SOLICITADO',      1,  'Solicitado pela Caixa',              '#8A96A8', false, false, 5),
-  ('RECEBIDO',        2,  'Recebido na CGPAC',                  '#5992ED', false, false, 3),
-  ('EM_ANALISE',      3,  'Em análise (checklist)',             '#1351B4', false, false, 10),
-  ('TRAMITADO_GABSE', 4,  'Tramitado ao GAB-SE',                '#0C326F', false, false, 10),
-  ('ASSINADO',        5,  'Assinado',                           '#071D41', false, false, 5),
-  ('CONCLUIDO',       6,  'Concluído (AIO concedida)',          '#168821', false, true,  null),
+  ('NT_SECRETARIA',   2,  'Nota Técnica da Secretaria',         '#7C8DB5', false, false, 10),
+  ('RECEBIDO',        3,  'Recebido na CGPAC',                  '#5992ED', false, false, 3),
+  ('EM_ANALISE',      4,  'Em análise (checklist)',             '#1351B4', false, false, 10),
+  ('TRAMITADO_GABSE', 5,  'Tramitado ao GAB-SE',                '#0C326F', false, false, 10),
+  ('ASSINADO',        6,  'Assinado',                           '#071D41', false, false, 5),
+  ('CONCLUIDO',       7,  'Concluído (AIO concedida)',          '#168821', false, true,  null),
   ('PENDENCIA_CGPAC', 90, 'Pendência na CGPAC',                 '#C79A00', true,  false, 15),
   ('DEVOLVIDO_SF',    91, 'Devolvido à Secretaria Finalística', '#D46A00', true,  false, 30),
   ('IMPEDIMENTO',     92, 'Impedimento judicial/TCU',           '#E52207', true,  false, null),
