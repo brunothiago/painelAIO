@@ -12,6 +12,12 @@ Regras de negócio e exemplos conferidos: `NOTAS_APRENDIZADO.md` (nesta pasta) e
 ## Escopo (decisão do usuário, 10/12/2026)
 - Só AIOs **em andamento** (não concluídos). Concluídos pelo e-mail/TGOV só com `--com-concluidos-email`.
 - **Nunca SNH** (fica de fora por padrão; `--com-snh` só se o usuário pedir).
+- **O SEI vale mais que o TransfereGov.** O `09_concluir_pelo_tgov.py` não conclui AIO cujo processo já foi
+  lido no SEI, nem AIO de contrato em etapas: esses casos vão para `relatorios/tgov_revisar_*.csv`.
+- **Etapas:** um processo pode levar o AIO de várias etapas, um ciclo CGPAC → GAB-SE por etapa. Contrato em
+  etapas com mais de um ciclo desde o pedido só recebe a localização e vai para o relatório como "revisar":
+  mostrar esses casos ao usuário, que decide qual ciclo é de qual AIO. Processo com mais de um AIO no painel,
+  idem.
 
 ## Passo a passo (na raiz do painelAIO)
 1. `.venv/bin/python python/10_sei_andamentos.py lista` → `relatorios/sei/lista.json`.

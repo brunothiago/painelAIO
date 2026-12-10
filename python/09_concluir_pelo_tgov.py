@@ -10,7 +10,10 @@ Só conclui sozinho quando não há dúvida:
   - emissão no TGOV no dia da solicitação à Caixa ou depois (antes disso,
     provavelmente é a AIO de outra etapa);
   - é o único AIO em andamento do contrato (com etapas abertas, não dá para saber
-    a qual etapa a emissão se refere).
+    a qual etapa a emissão se refere);
+  - o contrato não é em etapas (a emissão no TGOV pode ser de outra etapa);
+  - o processo SEI do AIO não foi lido pelo 10_sei_andamentos.py: quando foi, o SEI
+    vale mais que o TGOV (decisão do usuário, 10/12/2026).
 Os demais casos com AIO emitida vão para o relatório "revisar", para a equipe olhar.
 
 Uso:
@@ -34,7 +37,11 @@ def _br(d):
     return d.strftime("%d/%m/%Y") if d else "?"
 
 
-def motivo_para_revisar(a, abertos_no_contrato):
+def motivo_para_revisar(a, abertos_no_contrato, lidos_no_sei):
+    if (a["processo_sei"] or "").strip() in lidos_no_sei:
+        return "processo lido no SEI: o SEI decide"
+    if a["em_etapas"]:
+        return "contrato em etapas"
     if a["tipo"] == "CONVALIDACAO":
         return "convalidação"
     if a["tipo"] != "EMISSAO":
@@ -58,9 +65,10 @@ def main():
     sb = SupabaseREST()
     aios = sb.select("v_aio_painel",
                      "id,numero,versao,contrato_id,nr_instrumento,municipio,uf,secretaria,tipo,momento,momento_nome,"
-                     "is_desvio,is_final,dt_solicitacao_caixa,situacao_aio_tgov,dt_emissao_aio_tgov",
+                     "is_desvio,is_final,em_etapas,processo_sei,dt_solicitacao_caixa,situacao_aio_tgov,dt_emissao_aio_tgov",
                      ordem="id")
     abertos = collections.Counter(a["contrato_id"] for a in aios if not a["is_final"])
+    lidos_no_sei = {p["processo_sei"].strip() for p in sb.select("sei_processo", "processo_sei", ordem="processo_sei")}
 
     concluir, revisar = [], []
     for a in aios:
@@ -68,7 +76,7 @@ def main():
             continue
         if a["situacao_aio_tgov"] != "Emitida" or not a["dt_emissao_aio_tgov"]:
             continue
-        motivo = motivo_para_revisar(a, abertos[a["contrato_id"]])
+        motivo = motivo_para_revisar(a, abertos[a["contrato_id"]], lidos_no_sei)
         linha = {k: a[k] for k in ("numero", "nr_instrumento", "municipio", "uf", "secretaria", "tipo",
                                    "momento_nome", "dt_solicitacao_caixa", "dt_emissao_aio_tgov")}
         if motivo:

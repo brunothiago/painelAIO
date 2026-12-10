@@ -21,6 +21,10 @@ Regras (aprendidas com o usuário em 09/12/2026; detalhes em NOTAS_APRENDIZADO.m
 O SEI corrige o painel (inclusive datas e AIOs concluídos cedo pelo TGOV). AIOs em desvio
 (pendência, devolvido, impedimento, cancelado) e processos com mais de um AIO só têm a
 localização atualizada e vão para o relatório.
+Etapas (10/12/2026): o mesmo processo pode levar o AIO de várias etapas, um ciclo
+CGPAC → GAB-SE por etapa. Em contrato em etapas, se houver mais de um ciclo desde o pedido
+(ou na história toda, sem data de pedido), não dá para saber qual é deste AIO: só a localização,
+e o caso vai para o relatório.
 
 Uso:
     python3 python/10_sei_andamentos.py lista [--com-snh] [--com-concluidos-email]
@@ -125,6 +129,13 @@ def derivar(linhas, dt_solicitacao):
     return out
 
 
+def ciclos(linhas, dt_solicitacao):
+    """Quantas vezes a CGPAC mandou o processo ao GAB-SE desde o pedido (7 dias de folga)."""
+    lim = dt_solicitacao - datetime.timedelta(days=7) if dt_solicitacao else None
+    return sum(1 for l in linhas if (lim is None or l[0].date() >= lim)
+               and l[1] == "GAB-SE-MCID" and l[3] == "Processo remetido pela unidade CGPAC-MCID")
+
+
 def proposta(aio, etapas, loc):
     """O que mudar no AIO (dict para atualizar_pelo_sei) e um texto do motivo."""
     p = {}
@@ -151,7 +162,7 @@ def proposta(aio, etapas, loc):
 # ---------------------------------------------------------------------------
 
 COLS = ("id,numero,versao,nr_instrumento,processo_sei,secretaria,municipio,uf,momento,momento_desde,is_final,"
-        "created_by,dt_solicitacao_caixa,dt_entrada_cgpac,dt_saida_cgpac,dt_assinatura,dt_conclusao,localizacao_sei")
+        "created_by,em_etapas,dt_solicitacao_caixa,dt_entrada_cgpac,dt_saida_cgpac,dt_assinatura,dt_conclusao,localizacao_sei")
 
 
 def cmd_lista(args):
@@ -308,6 +319,10 @@ def cmd_importar(args):
             if len(aios) > 1:
                 p, motivo = proposta(a, {}, loc)
                 linha["situacao"] = f"processo com {len(aios)} AIOs (etapas): só a localização; revisar"
+            elif a["em_etapas"] and (n := ciclos(linhas, sol)) > 1:
+                p, motivo = proposta(a, {}, loc)
+                linha["situacao"] = (f"contrato em etapas com {n} ciclos CGPAC→GAB-SE no SEI "
+                                     f"{'desde o pedido' if sol else '(sem data do pedido)'}: só a localização; revisar")
             else:
                 p, motivo = proposta(a, etapas, loc)
                 if a["momento"] in DESVIOS:
