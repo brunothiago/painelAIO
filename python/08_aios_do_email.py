@@ -6,7 +6,7 @@ VPN: lê a tabela referencia do Supabase, que o 03_sync_referencia.py preenche
 com a data do e-mail e a situação da AIO no TransfereGov.
 
 Para cada instrumento com e-mail e sem nenhum AIO no painel (nem excluído):
-  - AIO já emitida no TGOV  -> entra como CONCLUIDO, na data de emissão do TGOV
+  - AIO emitida no TGOV no dia do pedido ou depois -> entra como CONCLUIDO, na data de emissão
   - ainda não emitida       -> entra como SOLICITADO, na data do e-mail
 Depois, o 09_concluir_pelo_tgov.py passa para CONCLUIDO os AIOs (destes e dos
 demais) cuja AIO aparecer emitida no TGOV.
@@ -55,7 +55,8 @@ def main():
             continue
         dt_email = _dt(r["dt_aio_recebido_email"])
         dt_tgov = _dt(r["dt_emissao_aio_tgov"])
-        emitida = r["situacao_aio_tgov"] == "Emitida"
+        # emissão anterior ao pedido é a AIO automática do TGOV, que a Caixa cancela antes de pedir ao MCID
+        emitida = r["situacao_aio_tgov"] == "Emitida" and bool(dt_tgov) and dt_tgov >= dt_email
         momento = "CONCLUIDO" if emitida else "SOLICITADO"
         desde = min(dt_tgov or dt_email, hoje) if emitida else min(dt_email, hoje)
         obs = f"Criado automaticamente a partir do e-mail da GEPAC07 de {_br(dt_email)}."

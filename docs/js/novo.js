@@ -39,7 +39,7 @@ function busca() {
     <div class="acoes-linha" style="margin-top:14px"><button class="lnk" id="nv-manual" type="button">Não achei: cadastrar manualmente</button></div>`);
   const inp = $('#nv-busca');
   inp.focus();
-  $('#nv-manual').addEventListener('click', () => formulario({ origem: 'manual', contrato: { nr_instrumento: /^\d+$/.test(inp.value.trim()) ? inp.value.trim() : '' }, sugestao: {} }));
+  $('#nv-manual').addEventListener('click', () => formulario({ origem: 'manual', contrato: { nr_instrumento: /^\d[\dA-Z]*$/i.test(inp.value.trim()) ? inp.value.trim() : '' }, sugestao: {} }));
   let seq = 0;
   inp.addEventListener('input', debounce(async () => {
     const t = inp.value.trim();

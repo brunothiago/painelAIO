@@ -16,7 +16,10 @@ $$;
 -- Nº do instrumento: só dígitos antes de "/" ("985333/2025" -> "985333").
 create or replace function norm_instrumento(t text) returns text
 language sql immutable as $$
-  select nullif(regexp_replace(split_part(coalesce(t, ''), '/', 1), '\D', '', 'g'), '')
+  -- instrumentos novos do Transferegov têm letras (7AACEM): 6 caracteres, o primeiro número
+  select case when s ~ '^[0-9][0-9A-Z]{5}$' then s
+              else nullif(regexp_replace(s, '[^0-9]', '', 'g'), '') end
+    from (select regexp_replace(upper(split_part(coalesce(t, ''), '/', 1)), '[^0-9A-Z]', '', 'g') as s) x
 $$;
 
 -- Chamada feita pelos scripts (service_role) ou pelo SQL Editor.

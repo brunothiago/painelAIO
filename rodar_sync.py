@@ -68,7 +68,7 @@ def main():
         if args.git_pull:
             for pasta in (RAIZ, CARGA):
                 rodar(log, ["git", "-C", str(pasta), "pull", "--ff-only", "--quiet"], RAIZ)
-        rodar(log, [py_carga, str(CARGA / "aio_pipeline.py"), "--dias", "7"], CARGA, filtro=r"RESUMO|ERROR|Falha")
+        rodar(log, [py_carga, str(CARGA / "aio_pipeline.py"), "--dias", "7"], CARGA, filtro=r"RESUMO|REVISAR|SACI|ERROR|Falha")
         rodar(log, [py, "python/03_sync_referencia.py", "--commit"], RAIZ)
         rodar(log, [py, "python/08_aios_do_email.py", "--secretaria", "SNH", "SNSA", "SNP", "SEMOB", "--commit"], RAIZ, filtro=r"^(?!Relatório|  e-mails)")
         rodar(log, [py, "python/09_concluir_pelo_tgov.py", "--commit"], RAIZ, filtro=r"^(?!Relatório)")

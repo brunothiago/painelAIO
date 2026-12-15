@@ -236,13 +236,16 @@ def as_num(v):
 
 
 def norm_instrumento(v):
-    """Só dígitos antes de "/" ("985333/2025" -> "985333"). Igual ao banco."""
+    """Código antes de "/" ("985333/2025" -> "985333"; "7aacem" -> "7AACEM"). Os instrumentos novos do
+    Transferegov têm letras: 6 caracteres, o primeiro número. No resto, só dígitos. Igual ao banco."""
     if v is None:
         return None
     if isinstance(v, float) and v.is_integer():
         v = int(v)
-    d = re.sub(r"\D", "", str(v).split("/")[0])
-    return d or None
+    s = re.sub(r"[^0-9A-Z]", "", str(v).split("/")[0].upper())
+    if re.fullmatch(r"[0-9][0-9A-Z]{5}", s):
+        return s
+    return re.sub(r"\D", "", s) or None
 
 
 def norm_operacao(v):

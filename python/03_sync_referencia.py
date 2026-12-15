@@ -67,7 +67,7 @@ select trim(c.num_convenio), max(c.vlr_saldo_conta),
 """
 
 SQL_EMAIL = """
-select regexp_replace(split_part(instrumento, '/', 1), '\\D', '', 'g'), max(data_aio_recebido)::date
+select instrumento, max(data_aio_recebido)::date
   from {schema}.aio_solicitacoes
  where instrumento is not null
  group by 1
@@ -149,7 +149,7 @@ def main():
         cur.execute(SQL_EMAIL.format(schema=schema_mcid()))
         n_email = 0
         for k, dt in cur.fetchall():
-            r = refs.get(k)
+            r = refs.get(norm_instrumento(k))
             if r:
                 n_email += 1
                 r["dt_aio_recebido_email"] = dt

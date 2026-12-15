@@ -17,7 +17,7 @@ Painel AIO (`painelAIO`): painel ao vivo em que a equipe da MCID/SE/DMP/CGPAC ca
 - **Mudar momento só por RPC.** Use `mudar_momento` (versão otimista, obs obrigatória em desvio, data não futura, preenche datas-marco). `criar_aio` cria o contrato, se precisar, e o AIO numa transação.
 - **Trava otimista.** `aio.versao`: o front manda `eq('versao', v)`. Se voltar 0 linhas, houve conflito.
 - **Normalização de números** (igual em SQL, Python e JS):
-  - instrumento: dígitos antes de "/";
+  - instrumento: código antes de "/"; os novos do Transferegov têm letras (`7AACEM`: 6 caracteres, o primeiro número), no resto só dígitos (a regra também está em `painelcargaaio/leitor_email.py`);
   - operação: dígitos antes do "-", sem zeros à esquerda.
 - **Listas da Caixa.** O leitor está duplicado: `python/caixa.py` e `docs/js/caixa.js`. Os dois usam o mesmo `docs/js/caixa_mapa.json`. Mudou um, mude o outro. T3/T4 não contam como convalidação por padrão (`caixa_lista.convalidacao`).
 - **Visão `v_aio_painel`.** Completa proponente, município, UF, objeto, secretaria e modalidade com a tabela `referencia` (SACI) quando o contrato não tem esses dados.

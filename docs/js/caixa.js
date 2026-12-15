@@ -129,7 +129,11 @@ const texto = (v) => {
   return VAZIOS.has(s.toLowerCase()) ? null : s;
 };
 const normCab = (v) => norm(v).replace(/\s+/g, ' ').replace(/\?+$/, '').trim();
-const normInstr = (v) => { const d = String(v ?? '').split('/')[0].replace(/\D/g, ''); return d || null; };
+// instrumentos novos do Transferegov têm letras (7AACEM): 6 caracteres, o primeiro número
+const normInstr = (v) => {
+  const s = String(v ?? '').split('/')[0].toUpperCase().replace(/[^0-9A-Z]/g, '');
+  return /^[0-9][0-9A-Z]{5}$/.test(s) ? s : s.replace(/\D/g, '') || null;
+};
 const normOper = (v) => { const d = String(v ?? '').split('-')[0].replace(/\D/g, '').replace(/^0+/, ''); return d || null; };
 function asData(v, XLSX) {
   if (v === null || v === undefined || v === '') return null;
