@@ -13,7 +13,7 @@ export const E = {
   sync: [],
   fila: [],
   aba: 'painel',
-  filtros: { texto: '', momentos: [], resp: '', sec: '', tipo: '', conv: '', estr: '', modOff: [], atr: false, meus: false, concl: false },
+  filtros: { texto: '', momentos: [], resp: '', sec: '', tipo: '', conv: '', estr: '', modOff: [], atr: false, meus: false, concl: false, semsei: false },
   ordem: 'dias',
   abertos: new Set(),     // contratos expandidos na lista
   recarregar: async () => {},
@@ -62,6 +62,11 @@ export function tagTipo(t) {
 /** Modalidade do AIO para o seletor (sem modalidade tem opção própria). */
 export const modalidadeDe = (a) => a.modalidade || 'Não informada';
 
+/** Em andamento e sem nº do processo: fica fora da leitura do SEI. A SNH não é lida no SEI, por isso não entra. */
+export const semProcessoSei = (a) => !a.processo_sei && !a.is_final && a.secretaria !== 'SNH';
+export const tagSemSei = (a) => (semProcessoSei(a)
+  ? html`<span class="tag semsei" title="Preencha o nº do processo para o AIO entrar na leitura do SEI">Sem processo SEI</span>` : '');
+
 /** Texto de busca de um AIO (instrumento, operação, SEI, município, proponente, descrição). */
 export function textoBusca(a) {
   return norm([a.numero ? `#${a.numero}` : '', a.nr_instrumento, a.nr_operacao, a.nr_proposta, a.processo_sei, a.municipio, a.uf, a.proponente,
@@ -86,6 +91,7 @@ export function filtrar(lista = E.aios, ignorarMomento = false) {
     if (f.atr && !a.atrasado) return false;
     if (f.meus && (a.responsavel || '').toLowerCase() !== (E.usuario || '').toLowerCase()) return false;
     if (f.concl && a.is_final) return false;
+    if (f.semsei && !semProcessoSei(a)) return false;
     if (palavras.length) {
       const t = a._busca || (a._busca = textoBusca(a));
       if (!palavras.every((p) => t.includes(p))) return false;

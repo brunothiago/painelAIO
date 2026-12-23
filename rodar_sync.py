@@ -5,7 +5,7 @@ Sincronização do painelAIO (Mac e Windows). Precisa da VPN para falar com o ba
      (aio_pipeline.py do painelcargaaio; 7 dias para cobrir dias sem VPN)
   1) MCID -> Supabase: dados do SACI/TransfereGov usados na busca e no detalhe
   1b) AIOs da SNH, SNSA, SNP e SEMOB que chegaram por e-mail viram AIOs no painel (08_aios_do_email.py)
-  1c) AIOs com AIO emitida no TransfereGov passam para Concluído (09_concluir_pelo_tgov.py)
+  1c) relata AIOs emitidos no TransfereGov para conferir; não conclui nenhum (09_concluir_pelo_tgov.py)
   2) Supabase -> MCID: espelho do cadastro em se_cgpac.painelaio_*
 Sem VPN, os scripts avisam e saem sem erro. O resultado vai para ~/logs/painelaio_sync.log.
 
@@ -71,7 +71,7 @@ def main():
         rodar(log, [py_carga, str(CARGA / "aio_pipeline.py"), "--dias", "7"], CARGA, filtro=r"RESUMO|REVISAR|SACI|ERROR|Falha")
         rodar(log, [py, "python/03_sync_referencia.py", "--commit"], RAIZ)
         rodar(log, [py, "python/08_aios_do_email.py", "--secretaria", "SNH", "SNSA", "SNP", "SEMOB", "--commit"], RAIZ, filtro=r"^(?!Relatório|  e-mails)")
-        rodar(log, [py, "python/09_concluir_pelo_tgov.py", "--commit"], RAIZ, filtro=r"^(?!Relatório)")
+        rodar(log, [py, "python/09_concluir_pelo_tgov.py"], RAIZ, filtro=r"^(?!Relatório)")
         rodar(log, [py, "python/04_espelhar_mcid.py", "--commit"], RAIZ)
 
 

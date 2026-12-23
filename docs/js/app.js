@@ -1,6 +1,6 @@
 // painelAIO — entrada: login, abas, filtros, KPIs, gargalo, lista agrupada, quadro, atividade.
 import { criarApi } from './api.js';
-import { E, DESVIOS, PRINCIPAIS, filtrar, modalidadeDe, nomePessoa, numeroBuscado, pilulaMomento, rotuloAio, tagTipo, tagsCaixa } from './estado.js';
+import { E, DESVIOS, PRINCIPAIS, filtrar, modalidadeDe, nomePessoa, numeroBuscado, pilulaMomento, rotuloAio, tagSemSei, tagTipo, tagsCaixa } from './estado.js';
 import { $, $$, debounce, fmtBRLCurto, fmtData, fmtDataHora, fmtEtapas, html, msgErro, render, toast } from './util.js';
 import { abrirDetalhe, detalheAberto, atualizarDetalhe } from './detalhe.js';
 import { abrirNovo } from './novo.js';
@@ -166,6 +166,7 @@ function lerHash() {
   f.conv = p.get('conv') || ''; f.estr = p.get('estr') || '';
   f.modOff = p.getAll('semmod');   // guarda as desmarcadas: modalidade nova já aparece
   f.atr = p.get('atr') === '1'; f.meus = p.get('meus') === '1'; f.concl = p.get('concl') === '1';
+  f.semsei = p.get('semsei') === '1';
   E.ordem = p.get('ordem') || 'dias';
 }
 function escreverHash() {
@@ -175,7 +176,7 @@ function escreverHash() {
   if (f.momentos.length) p.set('m', f.momentos.join(','));
   ['resp', 'sec', 'tipo', 'conv', 'estr'].forEach((k) => f[k] && p.set(k, f[k]));
   f.modOff.forEach((m) => p.append('semmod', m));
-  ['atr', 'meus', 'concl'].forEach((k) => f[k] && p.set(k, '1'));
+  ['atr', 'meus', 'concl', 'semsei'].forEach((k) => f[k] && p.set(k, '1'));
   if (E.ordem !== 'dias') p.set('ordem', E.ordem);
   history.replaceState(null, '', `${location.pathname}${location.search}${p.toString() ? '#' + p : ''}`);
 }
@@ -196,6 +197,7 @@ function aplicarFiltrosNaTela() {
   $('#f-atr').classList.toggle('ativo', f.atr);
   $('#f-meus').classList.toggle('ativo', f.meus);
   $('#f-concl').classList.toggle('ativo', f.concl);
+  $('#f-semsei').classList.toggle('ativo', f.semsei);
   renderModalidades();
 }
 
@@ -279,10 +281,10 @@ $('#f-texto').addEventListener('keydown', (e) => {   // Enter com "12" ou "#12" 
 });
 [['#f-resp', 'resp'], ['#f-sec', 'sec'], ['#f-tipo', 'tipo'], ['#f-conv', 'conv'], ['#f-estr', 'estr']].forEach(([sel, k]) =>
   $(sel).addEventListener('change', (e) => { E.filtros[k] = e.target.value; aoFiltrar(); }));
-[['#f-atr', 'atr'], ['#f-meus', 'meus'], ['#f-concl', 'concl']].forEach(([sel, k]) =>
+[['#f-atr', 'atr'], ['#f-meus', 'meus'], ['#f-concl', 'concl'], ['#f-semsei', 'semsei']].forEach(([sel, k]) =>
   $(sel).addEventListener('click', (e) => { E.filtros[k] = !E.filtros[k]; e.target.classList.toggle('ativo', E.filtros[k]); aoFiltrar(); }));
 $('#f-limpar').addEventListener('click', () => {
-  E.filtros = { texto: '', momentos: [], resp: '', sec: '', tipo: '', conv: '', estr: '', modOff: [], atr: false, meus: false, concl: false };
+  E.filtros = { texto: '', momentos: [], resp: '', sec: '', tipo: '', conv: '', estr: '', modOff: [], atr: false, meus: false, concl: false, semsei: false };
   aplicarFiltrosNaTela(); aoFiltrar();
 });
 $('#ordem').addEventListener('change', (e) => { E.ordem = e.target.value; aoFiltrar(); });
@@ -348,7 +350,14 @@ function renderGargalo() {
       <span class="gv">${itens.length}</span><span class="barra" style="height:${h}px;background:${m.cor}"></span>
       <span class="gl">${m.nome}</span><span class="gm">${media !== null ? `${media} d` : ''}</span></button>`;
   };
-  render('#gargalo', html`${grupos[0].map(barra)}<span class="gsep"></span>${grupos[1].map(barra)}`);
+  // total em tramitação = tudo que não terminou (fluxo + desvios), igual ao indicador "Em andamento"
+  const fluxo = grupos[0].filter((m) => !m.is_final), fim = grupos[0].filter((m) => m.is_final);
+  const tram = l.filter((a) => !a.is_final), desv = tram.filter((a) => a.is_desvio).length;
+  render('#gargalo', html`<div class="gtram" style="flex:${fluxo.length} 0 ${fluxo.length * 80 - 6}px">
+      <div class="gtot"><b>${tram.length}</b> em tramitação${desv ? html` <small>${tram.length - desv} no fluxo + ${desv} em desvio</small>` : ''}</div>
+      <div class="gchave"></div>
+      <div class="glinha">${fluxo.map(barra)}</div></div>
+    ${fim.map(barra)}<span class="gsep"></span>${grupos[1].map(barra)}`);
   $$('#gargalo .gbar').forEach((b) => b.addEventListener('click', () => {
     const m = b.dataset.m, f = E.filtros;
     f.momentos = f.momentos.includes(m) ? f.momentos.filter((x) => x !== m) : [...f.momentos, m];
@@ -376,7 +385,7 @@ function linhaAio(a, filho = false) {
       ${!filho && a.link_saci ? html` <a class="saci" href="${a.link_saci}" target="_blank" rel="noopener" data-stop>SACI</a>` : ''}
       ${a.problemas ? html` <span class="tag prob" title="${a.ressalvas || ''}">!</span>` : ''}</div>
     <div class="c-obj">${filho ? html`<div class="desc">${a.etapa_descricao || a.descricao || ''}</div>`
-      : html`<div class="mun">${a.municipio || '—'}${a.uf ? `/${a.uf}` : ''} <span class="muted pequeno">${a.secretaria || ''}</span></div><div class="desc" title="${a.descricao || ''}">${a.descricao || a.proponente || ''}</div>`}</div>
+      : html`<div class="mun">${a.municipio || '—'}${a.uf ? `/${a.uf}` : ''} <span class="muted pequeno">${a.secretaria || ''}</span> ${tagSemSei(a)}</div><div class="desc" title="${a.descricao || ''}">${a.descricao || a.proponente || ''}</div>`}</div>
     <div class="c-etp">${a.etapas?.length ? html`<span class="tag etp">Etapa ${fmtEtapas(a.etapas)}</span>`
       : a.em_etapas ? html`<span class="tag etp" title="Contrato em etapas sem a etapa informada">Etapa ?</span>` : html`<span class="muted pequeno">Única</span>`}</div>
     <div class="c-tipo">${tagTipo(a.tipo)}</div>
@@ -436,7 +445,7 @@ function renderQuadro() {
   const col = (titulo, cor, itens) => html`<div class="coluna"><h4 style="border-color:${cor}"><span>${titulo}</span><span>${itens.length}</span></h4>
     ${itens.map((a) => html`<div class="kcard" data-aio="${a.id}">
       <div><span class="nro">${a.numero ?? '—'}</span><b>${a.nr_instrumento || a.nr_operacao}</b> ${a.etapas?.length ? html`<span class="tag etp">Etapa ${fmtEtapas(a.etapas)}</span>` : ''} ${tagTipo(a.tipo)}</div>
-      <div>${a.municipio || ''}${a.uf ? `/${a.uf}` : ''}</div>
+      <div>${a.municipio || ''}${a.uf ? `/${a.uf}` : ''} ${tagSemSei(a)}</div>
       ${a.is_desvio ? html`<div>${pilulaMomento(a.momento)}</div>` : ''}
       <div class="pequeno ${a.atrasado ? 'erro' : 'muted'}" style="margin:2px 0 0">${a.is_final ? fmtData(a.momento_desde) : `há ${a.dias_no_momento} dias`} · ${nomePessoa(a.responsavel)}</div>
     </div>`)}</div>`;

@@ -3,13 +3,12 @@
 Cria no painel os AIOs que chegaram por e-mail da Caixa (GEPAC07) e ainda não
 estão cadastrados, para as secretarias escolhidas (padrão: SNH). Não precisa de
 VPN: lê a tabela referencia do Supabase, que o 03_sync_referencia.py preenche
-com a data do e-mail e a situação da AIO no TransfereGov.
+com a data do e-mail.
 
-Para cada instrumento com e-mail e sem nenhum AIO no painel (nem excluído):
-  - AIO emitida no TGOV no dia do pedido ou depois -> entra como CONCLUIDO, na data de emissão
-  - ainda não emitida       -> entra como SOLICITADO, na data do e-mail
-Depois, o 09_concluir_pelo_tgov.py passa para CONCLUIDO os AIOs (destes e dos
-demais) cuja AIO aparecer emitida no TGOV.
+Cada instrumento com e-mail e sem nenhum AIO no painel (nem excluído) entra como
+SOLICITADO, na data do e-mail, mesmo que o TGOV já mostre a AIO emitida: pode ser o
+disparo automático da Caixa. A conclusão vem do SEI, da equipe ou da dupla
+checagem do 09_concluir_pelo_tgov.py.
 Responsável: RESPONSAVEL_<SECRETARIA> do config.env (ex. RESPONSAVEL_SNH), se houver.
 
 Uso:
@@ -55,13 +54,10 @@ def main():
             continue
         dt_email = _dt(r["dt_aio_recebido_email"])
         dt_tgov = _dt(r["dt_emissao_aio_tgov"])
-        # emissão anterior ao pedido é a AIO automática do TGOV, que a Caixa cancela antes de pedir ao MCID
-        emitida = r["situacao_aio_tgov"] == "Emitida" and bool(dt_tgov) and dt_tgov >= dt_email
-        momento = "CONCLUIDO" if emitida else "SOLICITADO"
-        desde = min(dt_tgov or dt_email, hoje) if emitida else min(dt_email, hoje)
+        momento, desde = "SOLICITADO", min(dt_email, hoje)   # o TGOV sozinho não conclui
         obs = f"Criado automaticamente a partir do e-mail da GEPAC07 de {_br(dt_email)}."
-        if emitida:
-            obs += f" AIO emitida no TransfereGov em {_br(dt_tgov)}."
+        if r["situacao_aio_tgov"] == "Emitida" and dt_tgov:
+            obs += f" O TransfereGov mostra AIO emitida em {_br(dt_tgov)}: conferir (pode ser o disparo automático)."
         novos.append({
             "instrumento": r["nr_instrumento"], "municipio": r["municipio"], "uf": r["uf"],
             "secretaria": r["secretaria"], "modalidade": r["modalidade"], "momento": momento,
@@ -78,7 +74,7 @@ def main():
                 "aio": {
                     "etapas": [], "tipo": "EMISSAO", "momento": momento, "momento_desde": desde,
                     "responsavel": cfg(f"RESPONSAVEL_{r['secretaria']}"),
-                    "dt_solicitacao_caixa": dt_email, "dt_conclusao": desde if emitida else None,
+                    "dt_solicitacao_caixa": dt_email,
                     "valor_solicitado": r["valor_repasse"], "tgov": r["tgov"], "obs": obs,
                 },
             },

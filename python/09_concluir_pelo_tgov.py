@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
 """
-Passa para CONCLUIDO os AIOs em andamento cuja AIO já aparece emitida no
-TransfereGov (tabela referencia, preenchida pelo 03_sync_referencia.py).
-Vale para qualquer AIO, de qualquer origem, em qualquer momento do fluxo
-(desvios e AIOs encerrados não são tocados). Não precisa de VPN.
+Dupla checagem da conclusão. A AIO "Emitida" no TransfereGov NÃO prova que a AIO
+saiu: a Caixa às vezes marca como emitida no disparo automático (decisão do
+usuário, 23/12/2026). Por isso o TGOV sozinho nunca conclui um AIO.
 
-Só conclui sozinho quando não há dúvida:
-  - tipo EMISSAO (em convalidação, a AIO do TGOV é a que está sendo convalidada);
-  - emissão no TGOV no dia da solicitação à Caixa ou depois (antes disso,
-    provavelmente é a AIO de outra etapa);
-  - é o único AIO em andamento do contrato (com etapas abertas, não dá para saber
-    a qual etapa a emissão se refere);
-  - o contrato não é em etapas (a emissão no TGOV pode ser de outra etapa);
-  - o processo SEI do AIO não foi lido pelo 10_sei_andamentos.py: quando foi, o SEI
-    vale mais que o TGOV (decisão do usuário, 10/12/2026).
-Os demais casos com AIO emitida vão para o relatório "revisar", para a equipe olhar.
+Só pode concluir quando há as duas coisas:
+  1) assinatura registrada no painel (dt_assinatura, pela leitura do SEI ou pela equipe); e
+  2) AIO emitida no TGOV no dia da assinatura ou depois.
+E ainda: tipo EMISSAO, contrato sem etapas, único AIO em andamento do contrato e
+processo não lido no SEI (quando foi lido, o SEI decide pelo 10_sei_andamentos.py).
+
+Os outros AIOs emitidos no TGOV vão para relatorios/tgov_revisar_*.csv, e os que já
+estão Concluídos sem assinatura nem confirmação, para relatorios/tgov_sem_prova_*.csv.
+A sincronização (rodar_sync.py) roda este script sem --commit: só relata.
+Não precisa de VPN.
 
 Uso:
-    python3 python/09_concluir_pelo_tgov.py            # simulação
-    python3 python/09_concluir_pelo_tgov.py --commit
+    python3 python/09_concluir_pelo_tgov.py            # só relata
+    python3 python/09_concluir_pelo_tgov.py --commit   # conclui os que passam nas duas checagens
 """
 
 import argparse
@@ -53,6 +52,11 @@ def motivo_para_revisar(a, abertos_no_contrato, lidos_no_sei):
         return "emissão no TGOV anterior à solicitação"
     if abertos_no_contrato > 1:
         return "contrato com mais de um AIO em andamento"
+    ass = _dt(a["dt_assinatura"])
+    if not ass:
+        return "sem assinatura: pode ser o disparo automático da Caixa"
+    if emi < ass:
+        return "emissão no TGOV anterior à assinatura: pode ser o disparo automático da Caixa"
     return None
 
 
@@ -65,7 +69,8 @@ def main():
     sb = SupabaseREST()
     aios = sb.select("v_aio_painel",
                      "id,numero,versao,contrato_id,nr_instrumento,municipio,uf,secretaria,tipo,momento,momento_nome,"
-                     "is_desvio,is_final,em_etapas,processo_sei,dt_solicitacao_caixa,situacao_aio_tgov,dt_emissao_aio_tgov",
+                     "is_desvio,is_final,em_etapas,processo_sei,dt_solicitacao_caixa,dt_assinatura,dt_conclusao,"
+                     "situacao_aio_tgov,dt_emissao_aio_tgov,created_by,updated_by",
                      ordem="id")
     abertos = collections.Counter(a["contrato_id"] for a in aios if not a["is_final"])
     lidos_no_sei = {p["processo_sei"].strip() for p in sb.select("sei_processo", "processo_sei", ordem="processo_sei")}
@@ -78,7 +83,7 @@ def main():
             continue
         motivo = motivo_para_revisar(a, abertos[a["contrato_id"]], lidos_no_sei)
         linha = {k: a[k] for k in ("numero", "nr_instrumento", "municipio", "uf", "secretaria", "tipo",
-                                   "momento_nome", "dt_solicitacao_caixa", "dt_emissao_aio_tgov")}
+                                   "momento_nome", "dt_solicitacao_caixa", "dt_assinatura", "dt_emissao_aio_tgov")}
         if motivo:
             revisar.append({**linha, "motivo": motivo})
         else:
@@ -91,8 +96,19 @@ def main():
         print(f"  AIO {l['numero']} | {l['nr_instrumento']} {l['municipio']}/{l['uf']} | {l['momento_nome']} -> Concluído em {_br(dt)}")
     if revisar:
         cols = ["numero", "nr_instrumento", "municipio", "uf", "secretaria", "tipo", "momento_nome",
-                "dt_solicitacao_caixa", "dt_emissao_aio_tgov", "motivo"]
+                "dt_solicitacao_caixa", "dt_assinatura", "dt_emissao_aio_tgov", "motivo"]
         print(f"Relatório para revisar: {salvar_csv('tgov_revisar', revisar, cols)}")
+
+    # já concluídos pelo e-mail/TGOV sem assinatura e sem ninguém (equipe ou SEI) ter confirmado
+    sem_prova = [a for a in aios if a["momento"] == "CONCLUIDO" and not a["dt_assinatura"]
+                 and a["created_by"] == "e-mail GEPAC07"
+                 and "@" not in (a["updated_by"] or "") and a["updated_by"] != "leitura SEI"]
+    if sem_prova:
+        cols = ["numero", "nr_instrumento", "municipio", "uf", "secretaria", "dt_solicitacao_caixa",
+                "dt_conclusao", "situacao_aio_tgov", "dt_emissao_aio_tgov"]
+        cam = salvar_csv("tgov_sem_prova", [{k: a[k] for k in cols} for a in sem_prova], cols)
+        print(f"Concluídos só pelo TGOV, sem assinatura registrada: {len(sem_prova)}  "
+              f"{dict(collections.Counter(a['secretaria'] for a in sem_prova))}\nRelatório: {cam}")
 
     if not args.commit:
         print("\nSimulação: nada foi gravado. Rode de novo com --commit.")
@@ -102,7 +118,7 @@ def main():
     for a, dt, _ in concluir:
         try:
             sb.rpc("mudar_momento", {"p_aio": a["id"], "p_momento": "CONCLUIDO", "p_data": dt.isoformat(),
-                                     "p_obs": f"AIO emitida no TransfereGov em {_br(dt)} (automático).",
+                                     "p_obs": f"Assinada em {_br(_dt(a['dt_assinatura']))} e emitida no TransfereGov em {_br(dt)} (dupla checagem).",
                                      "p_versao": a["versao"]})
             feitos += 1
         except ErroSupabase as e:

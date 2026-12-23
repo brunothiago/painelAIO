@@ -2,6 +2,11 @@
 
 Espelho de `docs/js/versoes.js` (botão "Versão" do painel). Ao publicar uma versão nova, atualize os dois e troque `?v=` no `docs/index.html`.
 
+## 1.6.0 — 23/12/2026
+- Quadro "AIOs por momento": total de AIOs em tramitação (fluxo + desvios) em destaque sobre as barras; acompanha o seletor de modalidades e os outros filtros.
+- Etiqueta e filtro "Sem processo SEI": mostram os AIOs em andamento que não têm o nº do processo e por isso ficam fora da leitura do SEI. A etiqueta some quando o processo é preenchido. A SNH não entra.
+- AIO emitida no TransfereGov não conclui mais o AIO sozinha, porque a Caixa às vezes marca como emitida no disparo automático. Os AIOs que chegam por e-mail entram sempre como Solicitado.
+
 ## 1.5.0 — 23/12/2026
 - Quadro "AIOs por momento": seletor de modalidades no canto, agrupado por secretaria. Vem com todas marcadas; desmarcar (por exemplo, a SNH para tirar o FNHIS) vale para o quadro, os indicadores, a lista e a exportação.
 

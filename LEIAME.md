@@ -197,8 +197,8 @@ No modo prévia, as alterações ficam só na memória do navegador.
 | `python/01_seed_planilha.py` | Carga inicial da aba "AIOs a partir de julho de 2026" |
 | `python/02_importar_lista_caixa.py` | Importa listas da Caixa pelo terminal. Faz o mesmo que a aba do painel |
 | `python/03_sync_referencia.py` | MCID → Supabase (SACI, TransfereGov, e-mails GEPAC07) |
-| `python/08_aios_do_email.py` | AIOs recebidos por e-mail (SNH, SNSA, SNP e SEMOB no agendamento) viram AIOs no painel (Concluído se já emitida no TGOV) |
-| `python/09_concluir_pelo_tgov.py` | AIOs de emissão em andamento passam para Concluído quando a AIO aparece emitida no TGOV; casos duvidosos (convalidação, etapas, emissão anterior ao pedido) vão para `relatorios/tgov_revisar_*.csv` |
+| `python/08_aios_do_email.py` | AIOs recebidos por e-mail (SNH, SNSA, SNP e SEMOB no agendamento) viram AIOs no painel (sempre como Solicitado) |
+| `python/09_concluir_pelo_tgov.py` | Dupla checagem: relata AIOs emitidos no TGOV para conferir; com `--commit`, conclui só os que têm assinatura no painel e emissão no dia dela ou depois |
 | `python/10_sei_andamentos.py` | Andamentos do SEI → painel: com a skill `sei-andamentos`, lê no Chrome (SEI logado) o histórico completo dos processos dos AIOs em andamento (sem SNH) e corrige momento, datas-marco e localização no SEI |
 | `python/04_espelhar_mcid.py` | Supabase → MCID (`se_cgpac.painelaio_*`) |
 | `python/05_gerar_mock.py` | Dados da pré-visualização local |

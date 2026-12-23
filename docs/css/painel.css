@@ -106,6 +106,12 @@ header.topo{display:flex;align-items:flex-end;justify-content:space-between;gap:
 .mod-menu label.grupo{padding-left:14px;margin-top:4px;font-weight:700}
 .mod-menu label .qtd{margin-left:auto;color:var(--cinza-texto);font-weight:400;font-size:.78rem}
 .gbars{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding-bottom:4px}
+.gtram{display:flex;flex-direction:column}
+.glinha{display:flex;gap:6px;align-items:flex-end}
+.gtot{text-align:center;font-size:.8rem;color:var(--cinza-texto);line-height:1.2}
+.gtot b{font-family:'Raleway',sans-serif;font-size:1.35rem;font-weight:800;color:var(--azul-escuro);font-feature-settings:'lnum';margin-right:2px}
+.gtot small{font-size:.7rem;color:var(--cinza-claro);margin-left:4px}
+.gchave{height:7px;margin:5px 14px 4px;border:1.5px solid var(--azul-claro);border-bottom:none;border-radius:7px 7px 0 0}
 .gbar{flex:1 0 74px;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:3px;height:130px;
   justify-content:flex-end;cursor:pointer;border-radius:6px;border:none;background:none;padding:4px 2px}
 .gbar:hover{background:rgba(0,0,0,.04)}
@@ -167,6 +173,7 @@ header.topo{display:flex;align-items:flex-end;justify-content:space-between;gap:
 .tag.lst{background:var(--azul-fundo);color:var(--azul)}
 .tag.emi{background:var(--amarelo-fundo);color:var(--amarelo-texto)}
 .tag.cvd{background:var(--azul-fundo);color:var(--azul)}
+.tag.semsei{background:#FDEBDD;color:#9A4B00}
 .tag.etp{background:#EDE7F6;color:#5B3A9A}
 .tag.prob{background:var(--vermelho-fundo);color:var(--vermelho)}
 .saci{font-size:.7rem;font-weight:700;color:var(--azul);text-decoration:none;border:1px solid var(--azul);border-radius:12px;padding:0 8px;white-space:nowrap}
