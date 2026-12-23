@@ -4,6 +4,9 @@ config.env
 # dados (operacionais — não vão para o GitHub)
 *.xlsx
 *.xls
+*.pdf
+*.eml
+*.msg
 seed/
 relatorios/
 # ambiente

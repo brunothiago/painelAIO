@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 if grep -rEl "sb_secret_[A-Za-z0-9_-]{8,}|eyJhbGci[A-Za-z0-9_-]{10,}|DB_PASSWORD=[^[:space:]]" docs/ ; then
   echo "ERRO: há chave secreta dentro de docs/. Nada foi publicado." >&2; exit 1
 fi
-if git ls-files --others --cached --exclude-standard | grep -E "\.xlsx$|config\.env$|seed/|relatorios/" ; then
+if git ls-files --others --cached --exclude-standard | grep -E "\.xlsx$|\.pdf$|\.eml$|\.msg$|config\.env$|seed/|relatorios/" ; then
   echo "ERRO: arquivo de dados/segredo seria enviado. Nada foi publicado." >&2; exit 1
 fi
 git add -A

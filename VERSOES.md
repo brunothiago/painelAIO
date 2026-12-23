@@ -2,6 +2,9 @@
 
 Espelho de `docs/js/versoes.js` (botão "Versão" do painel). Ao publicar uma versão nova, atualize os dois e troque `?v=` no `docs/index.html`.
 
+## 1.6.1 — 23/12/2026
+- Quadro "AIOs por momento": clicar no total "em tramitação" mostra na lista só esses AIOs (fluxo + desvios); clicar de novo limpa. Dá para tirar um momento clicando na barra dele.
+
 ## 1.6.0 — 23/12/2026
 - Quadro "AIOs por momento": total de AIOs em tramitação (fluxo + desvios) em destaque sobre as barras; acompanha o seletor de modalidades e os outros filtros.
 - Etiqueta e filtro "Sem processo SEI": mostram os AIOs em andamento que não têm o nº do processo e por isso ficam fora da leitura do SEI. A etiqueta some quando o processo é preenchido. A SNH não entra.

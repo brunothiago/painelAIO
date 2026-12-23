@@ -353,11 +353,18 @@ function renderGargalo() {
   // total em tramitação = tudo que não terminou (fluxo + desvios), igual ao indicador "Em andamento"
   const fluxo = grupos[0].filter((m) => !m.is_final), fim = grupos[0].filter((m) => m.is_final);
   const tram = l.filter((a) => !a.is_final), desv = tram.filter((a) => a.is_desvio).length;
+  // clicar no total marca todos os momentos não finais (dá para tirar um a um nas barras); clicar de novo limpa
+  const abertos = E.momentos.filter((m) => !m.is_final).map((m) => m.codigo);
+  const todos = E.filtros.momentos.length === abertos.length && abertos.every((c) => E.filtros.momentos.includes(c));
   render('#gargalo', html`<div class="gtram" style="flex:${fluxo.length} 0 ${fluxo.length * 80 - 6}px">
-      <div class="gtot"><b>${tram.length}</b> em tramitação${desv ? html` <small>${tram.length - desv} no fluxo + ${desv} em desvio</small>` : ''}</div>
+      <button class="gtot ${todos ? 'sel' : ''}" type="button" aria-pressed="${todos}" title="${todos ? 'Limpar a seleção' : 'Mostrar só os AIOs em tramitação'}"><b>${tram.length}</b> em tramitação${desv ? html` <small>${tram.length - desv} no fluxo + ${desv} em desvio</small>` : ''}</button>
       <div class="gchave"></div>
       <div class="glinha">${fluxo.map(barra)}</div></div>
     ${fim.map(barra)}<span class="gsep"></span>${grupos[1].map(barra)}`);
+  $('#gargalo .gtot').addEventListener('click', () => {
+    E.filtros.momentos = todos ? [] : abertos;
+    aoFiltrar();
+  });
   $$('#gargalo .gbar').forEach((b) => b.addEventListener('click', () => {
     const m = b.dataset.m, f = E.filtros;
     f.momentos = f.momentos.includes(m) ? f.momentos.filter((x) => x !== m) : [...f.momentos, m];

@@ -4,6 +4,11 @@ import { $, html, render } from './util.js';
 
 export const VERSOES = [
   {
+    v: '1.6.1', data: '23/12/2026', itens: [
+      'Quadro "AIOs por momento": clicar no total "em tramitação" mostra na lista só esses AIOs (fluxo + desvios); clicar de novo limpa. Dá para tirar um momento clicando na barra dele.',
+    ],
+  },
+  {
     v: '1.6.0', data: '23/12/2026', itens: [
       'Quadro "AIOs por momento": total de AIOs em tramitação (fluxo + desvios) em destaque sobre as barras; acompanha o seletor de modalidades e os outros filtros.',
       'Etiqueta e filtro "Sem processo SEI": mostram os AIOs em andamento que não têm o nº do processo e por isso ficam fora da leitura do SEI. A etiqueta some quando o processo é preenchido. A SNH não entra.',

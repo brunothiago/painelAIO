@@ -108,7 +108,10 @@ header.topo{display:flex;align-items:flex-end;justify-content:space-between;gap:
 .gbars{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding-bottom:4px}
 .gtram{display:flex;flex-direction:column}
 .glinha{display:flex;gap:6px;align-items:flex-end}
-.gtot{text-align:center;font-size:.8rem;color:var(--cinza-texto);line-height:1.2}
+.gtot{align-self:center;text-align:center;font:inherit;font-size:.8rem;color:var(--cinza-texto);line-height:1.2;background:none;border:none;border-radius:14px;padding:3px 14px;cursor:pointer}
+.gtot:hover{background:rgba(0,0,0,.04)}
+.gtot.sel{background:rgba(19,81,180,.10)}
+.gtot.sel+.gchave{border-color:var(--azul-escuro)}
 .gtot b{font-family:'Raleway',sans-serif;font-size:1.35rem;font-weight:800;color:var(--azul-escuro);font-feature-settings:'lnum';margin-right:2px}
 .gtot small{font-size:.7rem;color:var(--cinza-claro);margin-left:4px}
 .gchave{height:7px;margin:5px 14px 4px;border:1.5px solid var(--azul-claro);border-bottom:none;border-radius:7px 7px 0 0}
