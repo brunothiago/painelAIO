@@ -13,7 +13,7 @@ export const E = {
   sync: [],
   fila: [],
   aba: 'painel',
-  filtros: { texto: '', momentos: [], resp: '', sec: '', tipo: '', conv: '', estr: '', atr: false, meus: false, concl: false },
+  filtros: { texto: '', momentos: [], resp: '', sec: '', tipo: '', conv: '', estr: '', modOff: [], atr: false, meus: false, concl: false },
   ordem: 'dias',
   abertos: new Set(),     // contratos expandidos na lista
   recarregar: async () => {},
@@ -59,6 +59,9 @@ export function tagTipo(t) {
   return html`<span class="muted pequeno">—</span>`;
 }
 
+/** Modalidade do AIO para o seletor (sem modalidade tem opção própria). */
+export const modalidadeDe = (a) => a.modalidade || 'Não informada';
+
 /** Texto de busca de um AIO (instrumento, operação, SEI, município, proponente, descrição). */
 export function textoBusca(a) {
   return norm([a.numero ? `#${a.numero}` : '', a.nr_instrumento, a.nr_operacao, a.nr_proposta, a.processo_sei, a.municipio, a.uf, a.proponente,
@@ -74,6 +77,7 @@ export function filtrar(lista = E.aios, ignorarMomento = false) {
     if (!ignorarMomento && f.momentos.length && !f.momentos.includes(a.momento)) return false;
     if (f.resp && (a.responsavel || '') !== f.resp) return false;
     if (f.sec && (a.secretaria || '') !== f.sec) return false;
+    if (f.modOff.includes(modalidadeDe(a))) return false;
     if (f.tipo === '-' ? a.tipo : f.tipo && a.tipo !== f.tipo) return false;
     if (f.conv === 'sim' && !a.presente_convalidacao) return false;
     if (f.conv === 'nao' && a.presente_convalidacao) return false;

@@ -97,6 +97,14 @@ header.topo{display:flex;align-items:flex-end;justify-content:space-between;gap:
 .caixa-card{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:16px 20px;margin-bottom:16px;box-shadow:var(--sombra)}
 .caixa-card h3{font-family:'Raleway',sans-serif;font-size:1rem;margin-bottom:10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .caixa-card h3 small{font-family:'Public Sans',sans-serif;font-weight:400;font-size:.76rem;color:var(--cinza-texto)}
+.mod-sel{position:relative;margin-left:auto;font-family:'Public Sans',sans-serif}
+.mod-menu{width:min(320px,86vw);max-height:min(420px,70vh);overflow-y:auto;padding:8px 0;font-weight:400}
+.mod-menu .mod-acoes{display:flex;gap:14px;padding:4px 14px 8px;border-bottom:1px solid var(--borda)}
+.mod-menu .mod-acoes button{display:inline;width:auto;padding:0;font-size:.8rem;color:var(--azul);text-decoration:underline}
+.mod-menu label{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 32px;font-size:.84rem;cursor:pointer}
+.mod-menu label:hover{background:var(--fundo)}
+.mod-menu label.grupo{padding-left:14px;margin-top:4px;font-weight:700}
+.mod-menu label .qtd{margin-left:auto;color:var(--cinza-texto);font-weight:400;font-size:.78rem}
 .gbars{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding-bottom:4px}
 .gbar{flex:1 0 74px;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:3px;height:130px;
   justify-content:flex-end;cursor:pointer;border-radius:6px;border:none;background:none;padding:4px 2px}

@@ -1,6 +1,6 @@
 // painelAIO — entrada: login, abas, filtros, KPIs, gargalo, lista agrupada, quadro, atividade.
 import { criarApi } from './api.js';
-import { E, DESVIOS, PRINCIPAIS, filtrar, nomePessoa, numeroBuscado, pilulaMomento, rotuloAio, tagTipo, tagsCaixa } from './estado.js';
+import { E, DESVIOS, PRINCIPAIS, filtrar, modalidadeDe, nomePessoa, numeroBuscado, pilulaMomento, rotuloAio, tagTipo, tagsCaixa } from './estado.js';
 import { $, $$, debounce, fmtBRLCurto, fmtData, fmtDataHora, fmtEtapas, html, msgErro, render, toast } from './util.js';
 import { abrirDetalhe, detalheAberto, atualizarDetalhe } from './detalhe.js';
 import { abrirNovo } from './novo.js';
@@ -164,6 +164,7 @@ function lerHash() {
   f.momentos = (p.get('m') || '').split(',').filter(Boolean);
   f.resp = p.get('resp') || ''; f.sec = p.get('sec') || ''; f.tipo = p.get('tipo') || '';
   f.conv = p.get('conv') || ''; f.estr = p.get('estr') || '';
+  f.modOff = p.getAll('semmod');   // guarda as desmarcadas: modalidade nova já aparece
   f.atr = p.get('atr') === '1'; f.meus = p.get('meus') === '1'; f.concl = p.get('concl') === '1';
   E.ordem = p.get('ordem') || 'dias';
 }
@@ -173,6 +174,7 @@ function escreverHash() {
   if (f.texto) p.set('q', f.texto);
   if (f.momentos.length) p.set('m', f.momentos.join(','));
   ['resp', 'sec', 'tipo', 'conv', 'estr'].forEach((k) => f[k] && p.set(k, f[k]));
+  f.modOff.forEach((m) => p.append('semmod', m));
   ['atr', 'meus', 'concl'].forEach((k) => f[k] && p.set(k, '1'));
   if (E.ordem !== 'dias') p.set('ordem', E.ordem);
   history.replaceState(null, '', `${location.pathname}${location.search}${p.toString() ? '#' + p : ''}`);
@@ -194,7 +196,78 @@ function aplicarFiltrosNaTela() {
   $('#f-atr').classList.toggle('ativo', f.atr);
   $('#f-meus').classList.toggle('ativo', f.meus);
   $('#f-concl').classList.toggle('ativo', f.concl);
+  renderModalidades();
 }
+
+// Seletor de modalidade (canto do quadro "AIOs por momento"), agrupado por secretaria.
+function gruposModalidade() {
+  const qtd = new Map(), sec = new Map();
+  E.aios.forEach((a) => {
+    const m = modalidadeDe(a);
+    qtd.set(m, (qtd.get(m) || 0) + 1);
+    if (!sec.get(m)) sec.set(m, a.secretaria || '');
+  });
+  const g = new Map();
+  [...qtd.keys()].sort((a, b) => a.localeCompare(b, 'pt')).forEach((m) => {
+    const s = sec.get(m) || 'Sem secretaria';
+    if (!g.has(s)) g.set(s, []);
+    g.get(s).push({ m, n: qtd.get(m) });
+  });
+  return [...g].sort(([a], [b]) => a.localeCompare(b, 'pt'));
+}
+function rotuloModalidades() {
+  const todas = gruposModalidade().flatMap(([, l]) => l.map((x) => x.m));
+  const on = todas.filter((m) => !E.filtros.modOff.includes(m)).length;
+  const b = $('#btn-mod');
+  b.textContent = `Modalidades: ${on === todas.length ? 'todas' : `${on} de ${todas.length}`} ▾`;
+  b.classList.toggle('ativo', on !== todas.length);
+}
+function renderModalidades() {
+  const off = E.filtros.modOff;
+  render('#menu-mod', html`<div class="mod-acoes"><button type="button" data-mod-todas="1">marcar todas</button><button type="button" data-mod-todas="0">desmarcar todas</button></div>
+    ${gruposModalidade().map(([s, l]) => html`<label class="grupo"><input type="checkbox" data-grupo="${s}"> ${s}<span class="qtd">${l.reduce((t, x) => t + x.n, 0)}</span></label>
+      ${l.map((x) => html`<label><input type="checkbox" data-mod="${x.m}" data-sec="${s}"> ${x.m}<span class="qtd">${x.n}</span></label>`)}`)}`);
+  $$('#menu-mod [data-mod]').forEach((c) => { c.checked = !off.includes(c.dataset.mod); });
+  marcarGrupos();
+  rotuloModalidades();
+}
+function marcarGrupos() {   // secretaria: marcada, desmarcada ou parcial
+  const mods = [...$$('#menu-mod [data-mod]')];
+  $$('#menu-mod [data-grupo]').forEach((g) => {
+    const l = mods.filter((c) => c.dataset.sec === g.dataset.grupo);
+    const on = l.filter((c) => c.checked).length;
+    g.checked = on === l.length;
+    g.indeterminate = on > 0 && on < l.length;
+  });
+}
+function aoMudarModalidades() {
+  E.filtros.modOff = [...$$('#menu-mod [data-mod]')].filter((c) => !c.checked).map((c) => c.dataset.mod);
+  marcarGrupos();
+  rotuloModalidades();
+  aoFiltrar();
+}
+function abrirMenuMod(abrir) {
+  $('#menu-mod').classList.toggle('oculto', !abrir);
+  $('#btn-mod').setAttribute('aria-expanded', String(abrir));
+}
+$('#btn-mod').addEventListener('click', () => {
+  const abrir = $('#menu-mod').classList.contains('oculto');
+  if (abrir) renderModalidades();
+  abrirMenuMod(abrir);
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('#mod-sel')) abrirMenuMod(false); });
+$('#mod-sel').addEventListener('keydown', (e) => { if (e.key === 'Escape') { abrirMenuMod(false); $('#btn-mod').focus(); } });
+$('#menu-mod').addEventListener('change', (e) => {
+  const s = e.target.dataset.grupo;
+  if (s !== undefined) $$('#menu-mod [data-mod]').forEach((c) => { if (c.dataset.sec === s) c.checked = e.target.checked; });
+  aoMudarModalidades();
+});
+$('#menu-mod').addEventListener('click', (e) => {
+  const t = e.target.dataset.modTodas;
+  if (t === undefined) return;
+  $$('#menu-mod [data-mod]').forEach((c) => { c.checked = t === '1'; });
+  aoMudarModalidades();
+});
 
 function aoFiltrar() { escreverHash(); renderTudo(); }
 $('#f-texto').addEventListener('input', debounce((e) => { E.filtros.texto = e.target.value; aoFiltrar(); }, 200));
@@ -209,7 +282,7 @@ $('#f-texto').addEventListener('keydown', (e) => {   // Enter com "12" ou "#12" 
 [['#f-atr', 'atr'], ['#f-meus', 'meus'], ['#f-concl', 'concl']].forEach(([sel, k]) =>
   $(sel).addEventListener('click', (e) => { E.filtros[k] = !E.filtros[k]; e.target.classList.toggle('ativo', E.filtros[k]); aoFiltrar(); }));
 $('#f-limpar').addEventListener('click', () => {
-  E.filtros = { texto: '', momentos: [], resp: '', sec: '', tipo: '', conv: '', estr: '', atr: false, meus: false, concl: false };
+  E.filtros = { texto: '', momentos: [], resp: '', sec: '', tipo: '', conv: '', estr: '', modOff: [], atr: false, meus: false, concl: false };
   aplicarFiltrosNaTela(); aoFiltrar();
 });
 $('#ordem').addEventListener('change', (e) => { E.ordem = e.target.value; aoFiltrar(); });

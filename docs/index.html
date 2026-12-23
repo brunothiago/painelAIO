@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/painel.css?v=1.4.1">
+<link rel="stylesheet" href="css/painel.css?v=1.5.0">
 </head>
 <body>
 
@@ -64,7 +64,11 @@
   <div id="bloco-filtros">
     <section class="resumo" id="kpis"></section>
     <section class="caixa-card" id="gargalo-card">
-      <h3>AIOs por momento <small>clique numa barra para filtrar · número pequeno = média de dias no momento</small></h3>
+      <h3>AIOs por momento <small>clique numa barra para filtrar · número pequeno = média de dias no momento</small>
+        <span class="mod-sel" id="mod-sel">
+          <button class="chip" id="btn-mod" type="button" aria-expanded="false" aria-controls="menu-mod">Modalidades: todas ▾</button>
+          <div class="menu mod-menu oculto" id="menu-mod"></div>
+        </span></h3>
       <div class="gbars" id="gargalo"></div>
     </section>
     <div class="filtros" id="filtros">
@@ -151,6 +155,6 @@
 <div id="gaveta-raiz"></div>
 <div id="modal-raiz"></div>
 
-<script type="module" src="js/app.js?v=1.4.1"></script>
+<script type="module" src="js/app.js?v=1.5.0"></script>
 </body>
 </html>

@@ -2,6 +2,9 @@
 
 Espelho de `docs/js/versoes.js` (botão "Versão" do painel). Ao publicar uma versão nova, atualize os dois e troque `?v=` no `docs/index.html`.
 
+## 1.5.0 — 23/12/2026
+- Quadro "AIOs por momento": seletor de modalidades no canto, agrupado por secretaria. Vem com todas marcadas; desmarcar (por exemplo, a SNH para tirar o FNHIS) vale para o quadro, os indicadores, a lista e a exportação.
+
 ## 1.4.1 — 28/10/2026
 - No topo do painel: horário em que os e-mails da Caixa chegaram ao painel e horário da última carga completa (fica laranja se passar de 24 h). Passe o mouse em "E-mails" para ver quando chegou o último e-mail da GEPAC07.
 - AIOs da SNH com Vitor Bastos como responsável, inclusive os que chegarem por e-mail daqui em diante.

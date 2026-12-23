@@ -4,6 +4,11 @@ import { $, html, render } from './util.js';
 
 export const VERSOES = [
   {
+    v: '1.5.0', data: '23/12/2026', itens: [
+      'Quadro "AIOs por momento": seletor de modalidades no canto, agrupado por secretaria. Vem com todas marcadas; desmarcar (por exemplo, a SNH para tirar o FNHIS) vale para o quadro, os indicadores, a lista e a exportação.',
+    ],
+  },
+  {
     v: '1.4.1', data: '28/10/2026', itens: [
       'No topo do painel: horário em que os e-mails da Caixa chegaram ao painel e horário da última carga completa (fica laranja se passar de 24 h). Passe o mouse em "E-mails" para ver quando chegou o último e-mail da GEPAC07.',
       'AIOs da SNH com Vitor Bastos como responsável, inclusive os que chegarem por e-mail daqui em diante.',
